@@ -4,23 +4,26 @@
 FROM gradle:8.14.3-jdk21 AS build
 WORKDIR /app
 
-# Copy the Gradle project files
-COPY --chown=gradle:gradle . .
+# Copy only gradle config first (cache layer)
+COPY build.gradle settings.gradle gradlew ./
+COPY gradle gradle
 
-# Build the Spring Boot jar (using the bootJar task)
+RUN gradle dependencies --no-daemon
+
+# Copy source code
+COPY . .
+
+# Build jar
 RUN gradle clean bootJar --no-daemon
 
 #
-# Package stage
+# Runtime stage
 #
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Copy the built jar from Gradle build stage
 COPY --from=build /app/build/libs/*.jar app.jar
 
-# Expose application port
 EXPOSE 8080
 
-# Run the jar
 ENTRYPOINT ["java", "-jar", "app.jar"]

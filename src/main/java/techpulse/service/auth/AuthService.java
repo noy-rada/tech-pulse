@@ -1,17 +1,23 @@
 package techpulse.service.auth;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 import techpulse.domain.UserToken;
+import techpulse.dto.AuthNotificationEvent;
 import techpulse.dto.login.LoginRequest;
 import techpulse.dto.login.LoginResponse;
+import techpulse.enums.AuthEventType;
 import techpulse.repository.UserTokenRepository;
 import techpulse.security.JwtUtil;
+import techpulse.service.AuthNotificationPublisher;
 
+import java.time.LocalDateTime;
 import java.util.Date;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -22,10 +28,12 @@ public class AuthService {
     private final TokenBlacklistService tokenBlacklistService;
     private final UserTokenRepository tokenRepository;
 
+    private final AuthNotificationPublisher authNotificationPublisher;
+
     /**
      * Authenticate the user and generate JWT token
      */
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(LoginRequest request, HttpServletRequest httpRequest) {
         try {
             // Authenticate using email
             authenticationManager.authenticate(
@@ -50,6 +58,18 @@ public class AuthService {
                     .build();
 
             tokenRepository.save(userToken);
+
+            // Publish LOGIN notification event
+            AuthNotificationEvent event = AuthNotificationEvent.builder()
+                    .eventId(UUID.randomUUID())
+                    .email(request.getEmail())
+                    .eventType(AuthEventType.LOGIN)
+                    .occurredAt(LocalDateTime.now())
+                    .ipAddress(httpRequest.getRemoteAddr())
+                    .userAgent(httpRequest.getHeader("User-Agent"))
+                    .build();
+
+            authNotificationPublisher.publish(event);
 
             return new LoginResponse(request.getEmail(), token, expiresAt);
 
