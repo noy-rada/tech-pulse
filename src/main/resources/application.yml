@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: Tech Pulse
+    name: TechPulse
 
   datasource:
     url: jdbc:postgresql://localhost:5432/tech-pulse
@@ -19,4 +19,40 @@ spring:
     show-sql: true
     properties:
       hibernate:
+        ddl-auto: update
         dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: tech.pulse@gmail.com
+    password: P@ssw0rd
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+
+  rabbitmq:
+    addresses: localhost:5672
+
+
+# rabbitmq
+rabbitmq:
+  exchanges:
+    internal: internal.exchange # create a new topic exchange name
+  queues:
+    notification: notification.queue # create a new queue name
+  routing-keys:
+    internal-notification: internal.notification.routing-key # create a new name of exchange and queue (binding)
+
+logging:
+  level:
+    root: INFO

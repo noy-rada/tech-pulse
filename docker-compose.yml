@@ -1,0 +1,72 @@
+version: "3.9"
+
+services:
+#  postgres:
+#    image: postgres:15
+#    container_name: tech-pulse-postgres
+#    restart: unless-stopped
+#    environment:
+#      POSTGRES_DB: tech-pulse
+#      POSTGRES_USER: postgres
+#      POSTGRES_PASSWORD: postgres
+#    ports:
+#      - "5432:5432"
+#    volumes:
+#      - postgres_data:/var/lib/postgresql/data
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: tech-pulse-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - spring
+
+#  redis:
+#    image: redis:7
+#    container_name: tech-pulse-redis
+#    restart: unless-stopped
+#    ports:
+#      - "6379:6379"
+
+#  app:
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    container_name: tech-pulse-app
+#    restart: unless-stopped
+#    ports:
+#      - "8080:8080"
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#      rabbitmq:
+#        condition: service_healthy
+#      redis:
+#        condition: service_healthy
+#    environment:
+#      SPRING_PROFILES_ACTIVE: docker
+#
+#      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/tech-pulse
+#      SPRING_DATASOURCE_USERNAME: postgres
+#      SPRING_DATASOURCE_PASSWORD: postgres
+#
+#      SPRING_RABBITMQ_HOST: rabbitmq
+#      SPRING_RABBITMQ_PORT: 5672
+#      SPRING_RABBITMQ_USERNAME: guest
+#      SPRING_RABBITMQ_PASSWORD: guest
+#
+#      SPRING_DATA_REDIS_HOST: redis
+#      SPRING_DATA_REDIS_PORT: 6379
+#
+#      MAIL_USERNAME: admin@gmail.com
+#      MAIL_PASSWORD: P@ssw0rd
+
+volumes:
+  postgres_data:
+
+networks:
+  spring:
+    driver: bridge
